@@ -17,9 +17,11 @@
 package ru.playsoftware.j2meloader;
 
 import android.app.Application;
+import android.app.UiModeManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -34,6 +36,7 @@ import ru.playsoftware.j2meloader.util.Constants;
 import ru.playsoftware.j2meloader.util.FileUtils;
 
 public class EmulatorApplication extends Application {
+	private static final String TAG = EmulatorApplication.class.getSimpleName();
 
 	private static EmulatorApplication instance;
 
@@ -85,6 +88,7 @@ public class EmulatorApplication extends Application {
 		if (theme == null) {
 			theme = getString(R.string.pref_theme_default);
 		}
+		setSystemNightMode(theme);
 		switch (theme) {
 			case "light":
 				AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
@@ -103,6 +107,37 @@ public class EmulatorApplication extends Application {
 			case "system":
 				AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
 				break;
+		}
+	}
+
+	/**
+	 * Tells the system which theme the app uses, so that the next cold start already draws the splash screen
+	 * in it. Without this the splash follows the system night mode, before the app theme setting is read.
+	 */
+	private void setSystemNightMode(String theme) {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+			return;
+		}
+		UiModeManager uiModeManager = getSystemService(UiModeManager.class);
+		if (uiModeManager == null) {
+			return;
+		}
+		int mode;
+		switch (theme) {
+			case "light":
+				mode = UiModeManager.MODE_NIGHT_NO;
+				break;
+			case "dark":
+				mode = UiModeManager.MODE_NIGHT_YES;
+				break;
+			default:
+				mode = UiModeManager.MODE_NIGHT_AUTO;
+				break;
+		}
+		try {
+			uiModeManager.setApplicationNightMode(mode);
+		} catch (SecurityException e) {
+			Log.w(TAG, "Cannot set the application night mode", e);
 		}
 	}
 }

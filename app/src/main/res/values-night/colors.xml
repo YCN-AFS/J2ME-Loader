@@ -5,11 +5,13 @@
     <color name="primary_dark">#000000</color>
     <color name="accent">#0A84FF</color>
     <color name="background">#000000</color>
+    <color name="splash_background">#000000</color>
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#98989D</color>
     <color name="btn_bg_normal">#0A84FF</color>
     <color name="btn_bg_pressed">#0A5FC0</color>
     <color name="config_card">#1C1C1E</color>
+    <color name="config_card_black">#0C0C0E</color>
     <color name="config_card_stroke">#00000000</color>
 
     <color name="nnf_separator_color">@color/nnf_dark_separator_color</color>

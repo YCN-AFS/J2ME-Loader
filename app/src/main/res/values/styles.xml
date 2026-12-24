@@ -13,9 +13,13 @@
         <item name="alertDialogTheme">@style/AppAlertDialog</item>
         <item name="actionBarStyle">@style/FlatActionBar</item>
         <item name="bg_config_card">@drawable/bg_config_card</item>
+        <item name="config_card_fill">@color/config_card</item>
         <item name="textColorPrimary">@color/text_primary</item>
         <item name="textColorSecondary">@color/text_secondary</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/splash_icon_animated</item>
+        <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="s">1000</item>
     </style>
 
     <style name="AppTheme.NoActionBar">

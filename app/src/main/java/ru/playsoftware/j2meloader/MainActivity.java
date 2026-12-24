@@ -22,8 +22,13 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Process;
+import android.os.SystemClock;
+import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewTreeObserver;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -50,6 +55,8 @@ import static ru.playsoftware.j2meloader.util.Constants.PREF_STORAGE_WARNING_SHO
 import static ru.playsoftware.j2meloader.util.Constants.PREF_TOOLBAR;
 
 public class MainActivity extends BaseActivity {
+	private static final long SPLASH_MIN_MS = 1500;
+	private static final long SPLASH_FADE_MS = 300;
 	private static final String[] STORAGE_PERMISSIONS = {Manifest.permission.WRITE_EXTERNAL_STORAGE};
 
 	private final ActivityResultLauncher<String[]> permissionsLauncher = registerForActivityResult(
@@ -66,6 +73,7 @@ public class MainActivity extends BaseActivity {
 	public void onCreate(@Nullable Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_main);
+		holdSplashScreen();
 		if (FileUtils.isExternalStorageLegacy()) {
 			permissionsLauncher.launch(STORAGE_PERMISSIONS);
 		}
@@ -91,6 +99,36 @@ public class MainActivity extends BaseActivity {
 			preferences.edit().putBoolean(PREF_STORAGE_WARNING_SHOWN, true).apply();
 		}
 		setVolumeControlStream(AudioManager.STREAM_MUSIC);
+	}
+
+	/** On a cold start keeps the system splash screen long enough for its animation to be seen. */
+	private void holdSplashScreen() {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+			return;
+		}
+		// The splash colour follows the system night mode, the app follows its own theme setting: fade instead of a hard cut
+		getSplashScreen().setOnExitAnimationListener(splash -> splash.animate()
+				.alpha(0f)
+				.setDuration(SPLASH_FADE_MS)
+				.withEndAction(splash::remove)
+				.start());
+		final long showUntil = Process.getStartElapsedRealtime() + SPLASH_MIN_MS;
+		if (SystemClock.elapsedRealtime() >= showUntil) {
+			return;
+		}
+		final View content = findViewById(android.R.id.content);
+		content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+			@Override
+			public boolean onPreDraw() {
+				long left = showUntil - SystemClock.elapsedRealtime();
+				if (left <= 0) {
+					content.getViewTreeObserver().removeOnPreDrawListener(this);
+					return true;
+				}
+				content.postInvalidateDelayed(left);
+				return false;
+			}
+		});
 	}
 
 	private void checkAndCreateDirs() {

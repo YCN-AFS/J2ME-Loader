@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:translateX="48.91"
+        android:translateY="50.02"
+        android:scaleX="0.37"
+        android:scaleY="0.37">
+        <group
+            android:name="tilt"
+            android:pivotX="256"
+            android:pivotY="256"
+            android:rotation="-34"
+            android:translateX="-6"
+            android:translateY="14">
+            <group
+                android:name="ball"
+                android:pivotX="170"
+                android:pivotY="164"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                android:fillColor="#FF3D5AFE"
+                android:pathData="M66,164 A104,104 0 1 1 274,164 A104,104 0 1 1 66,164 Z" />
+            </group>
+            <group
+                android:name="play"
+                android:pivotX="388"
+                android:pivotY="164"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                android:fillColor="#FFFFC93C"
+                android:strokeColor="#FFFFC93C"
+                android:strokeWidth="36"
+                android:strokeLineJoin="round"
+                android:pathData="M332,102 L332,226 L444,164 Z" />
+            </group>
+            <group
+                android:name="pill"
+                android:pivotX="186"
+                android:pivotY="338"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                android:fillColor="#FFFF5C7A"
+                android:pathData="M114,290 H258 A48,48 0 0 1 258,386 H114 A48,48 0 0 1 114,290 Z" />
+            </group>
+            <group
+                android:name="moon"
+                android:pivotX="384"
+                android:pivotY="360"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                android:fillColor="#FF2ED8A7"
+                android:strokeColor="#FF2ED8A7"
+                android:strokeWidth="16"
+                android:strokeLineJoin="round"
+                android:pathData="M320,378 A64,64 0 0 1 448,378 Z" />
+            </group>
+        </group>
+    </group>
+</vector>
