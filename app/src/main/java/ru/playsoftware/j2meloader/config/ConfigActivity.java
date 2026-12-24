@@ -77,7 +77,7 @@ import java.util.Iterator;
 import java.util.Set;
 
 import javax.microedition.lcdui.keyboard.KeyMapper;
-import javax.microedition.shell.MicroActivity;
+import javax.microedition.shell.MidletSlots;
 import javax.microedition.util.ContextHolder;
 
 import ru.playsoftware.j2meloader.R;
@@ -916,10 +916,7 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 	}
 
 	private void startMIDlet() {
-		Intent i = new Intent(this, MicroActivity.class);
-		i.setData(getIntent().getData());
-		i.putExtra(KEY_MIDLET_NAME, getIntent().getStringExtra(KEY_MIDLET_NAME));
-		startActivity(i);
+		MidletSlots.launch(this, getIntent().getStringExtra(KEY_MIDLET_NAME), getIntent().getData(), null);
 		finish();
 	}
 

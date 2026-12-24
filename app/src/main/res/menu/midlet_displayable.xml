@@ -1,5 +1,8 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
+        android:id="@+id/action_game_list"
+        android:title="@string/action_game_list" />
+    <item
         android:id="@+id/action_exit_midlet"
         android:title="@string/exit" />
     <item

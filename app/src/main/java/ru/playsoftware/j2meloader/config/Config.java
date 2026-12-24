@@ -33,7 +33,7 @@ import androidx.preference.PreferenceManager;
 
 import java.io.File;
 
-import javax.microedition.shell.MicroActivity;
+import javax.microedition.shell.MidletSlots;
 import javax.microedition.util.ContextHolder;
 
 import ru.playsoftware.j2meloader.BuildConfig;
@@ -148,11 +148,7 @@ public class Config {
 			intent.putExtra(KEY_START_ARGUMENTS, arguments);
 			context.startActivity(intent);
 		} else {
-			Intent intent = new Intent(Intent.ACTION_DEFAULT, Uri.parse(path),
-					context, MicroActivity.class);
-			intent.putExtra(KEY_MIDLET_NAME, name);
-			intent.putExtra(KEY_START_ARGUMENTS, arguments);
-			context.startActivity(intent);
+			MidletSlots.launch(context, name, Uri.parse(path), arguments);
 		}
 	}
 

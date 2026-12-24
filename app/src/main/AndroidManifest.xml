@@ -4,6 +4,8 @@
     android:installLocation="auto">
 
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -127,7 +129,65 @@
             android:exported="false"
             android:theme="@style/AppTheme.NoActionBar"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
-            android:process=":midlet" />
+            android:process=":midlet"
+            android:taskAffinity="${applicationId}.slot0" />
+        <activity
+            android:name="javax.microedition.shell.MidletSlots$Activity1"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
+            android:process=":midlet1"
+            android:taskAffinity="${applicationId}.slot1" />
+        <activity
+            android:name="javax.microedition.shell.MidletSlots$Activity2"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
+            android:process=":midlet2"
+            android:taskAffinity="${applicationId}.slot2" />
+        <activity
+            android:name="javax.microedition.shell.MidletSlots$Activity3"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
+            android:process=":midlet3"
+            android:taskAffinity="${applicationId}.slot3" />
+        <service
+            android:name="javax.microedition.shell.KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:process=":midlet">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a running J2ME game alive while the app is in the background" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService$Slot1"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:process=":midlet1">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a running J2ME game alive while the app is in the background" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService$Slot2"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:process=":midlet2">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a running J2ME game alive while the app is in the background" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService$Slot3"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:process=":midlet3">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a running J2ME game alive while the app is in the background" />
+        </service>
         <activity android:name=".settings.SettingsActivity"
             android:exported="false">
             <intent-filter>

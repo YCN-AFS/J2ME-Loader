@@ -21,7 +21,9 @@ package javax.microedition.shell;
 
 import static ru.playsoftware.j2meloader.util.Constants.*;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.ActivityManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
@@ -65,9 +67,9 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
-import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.preference.PreferenceManager;
 
 import org.acra.ACRA;
@@ -77,9 +79,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Objects;
 
-import java.util.List;
 import javax.microedition.lcdui.Alert;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Displayable;
@@ -93,6 +95,7 @@ import javax.microedition.util.ContextHolder;
 import io.reactivex.SingleObserver;
 import io.reactivex.disposables.Disposable;
 import ru.playsoftware.j2meloader.BuildConfig;
+import ru.playsoftware.j2meloader.MainActivity;
 import ru.playsoftware.j2meloader.R;
 import ru.playsoftware.j2meloader.config.Config;
 import ru.playsoftware.j2meloader.util.ExitConfirmation;
@@ -110,6 +113,7 @@ public class MicroActivity extends AppCompatActivity {
 	private boolean visible;
 	private boolean pauseSuppressed;
 	private boolean pauseDisabled;
+	private boolean keepAlive;
 	private boolean actionBarEnabled;
 	private boolean statusBarEnabled;
 	private boolean cutoutsEnabled;
@@ -167,6 +171,7 @@ public class MicroActivity extends AppCompatActivity {
 				throw new RuntimeException("Can't access file system");
 			}
 		}
+		setTaskLabel(appName);
 		String arguments = intent.getStringExtra(KEY_START_ARGUMENTS);
 		if (arguments != null) {
 			MidletSystem.setProperty("com.nokia.mid.cmdline", arguments);
@@ -204,6 +209,16 @@ public class MicroActivity extends AppCompatActivity {
 		}
 		setOrientation(orientation);
 		pauseDisabled = microLoader.isPauseDisabled();
+		keepAlive = sp.getBoolean(PREF_KEEP_ALIVE, false);
+		if (keepAlive) {
+			// The game must keep running off screen: do not pause it and keep its process alive
+			pauseDisabled = true;
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+					&& checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+				requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+			}
+			KeepAliveService.start(this, appName);
+		}
 		menuKey = microLoader.getMenuKeyCode();
 		inputMethodManager = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
 
@@ -212,6 +227,16 @@ public class MicroActivity extends AppCompatActivity {
 		} catch (Exception e) {
 			e.printStackTrace();
 			showErrorDialog(e.toString());
+		}
+	}
+
+	@SuppressWarnings("deprecation")
+	private void setTaskLabel(String label) {
+		// Every game has its own task, the label tells them apart in the recent apps list
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			setTaskDescription(new ActivityManager.TaskDescription.Builder().setLabel(label).build());
+		} else {
+			setTaskDescription(new ActivityManager.TaskDescription(label));
 		}
 	}
 
@@ -346,6 +371,19 @@ public class MicroActivity extends AppCompatActivity {
 			}
 			Insets insets = windowInsets.getInsets(typeMask);
 			statusBarInset = insets.top;
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+				// While the keyboard is up the system bars are shown: with the status bar hidden the keyboard window
+				// paints its own light status bar background over the top of the game
+				boolean imeNow = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+				if (imeNow && !imeVisible && current instanceof Canvas) {
+					imeVisible = true;
+					v.post(this::showSystemUI);
+				}
+			}
+			VirtualKeyboard keyboard = ContextHolder.getVk();
+			if (keyboard != null) {
+				keyboard.setImeHidden(windowInsets.isVisible(WindowInsetsCompat.Type.ime()));
+			}
 
 			ViewGroup.LayoutParams params = binding.statusbarView.getLayoutParams();
 			params.height = insets.top;
@@ -355,6 +393,33 @@ public class MicroActivity extends AppCompatActivity {
 			updateOverlayLocation();
 			return WindowInsetsCompat.CONSUMED;
 		});
+
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			// The bars go away only after the keyboard has finished sliding down, otherwise its window paints a light strip over the game
+			ViewCompat.setWindowInsetsAnimationCallback(binding.midletFrame, new WindowInsetsAnimationCompat.Callback(
+					WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+				@NonNull
+				@Override
+				public WindowInsetsCompat onProgress(@NonNull WindowInsetsCompat insets,
+													 @NonNull List<WindowInsetsAnimationCompat> runningAnimations) {
+					return insets;
+				}
+
+				@Override
+				public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
+					if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) == 0 || !imeVisible) {
+						return;
+					}
+					WindowInsetsCompat root = ViewCompat.getRootWindowInsets(binding.midletFrame);
+					if (root != null && !root.isVisible(WindowInsetsCompat.Type.ime())) {
+						imeVisible = false;
+						if (current instanceof Canvas) {
+							hideSystemUI();
+						}
+					}
+				}
+			});
+		}
 
 		// On API < 30 the IME insets are not dispatched
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
@@ -394,33 +459,6 @@ public class MicroActivity extends AppCompatActivity {
 
 		WindowInsetsControllerCompat windowInsetsController = getWindowInsetsController();
 		windowInsetsController.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-			// The bars go away only after the keyboard has finished sliding down, otherwise its window paints a light strip over the game
-			ViewCompat.setWindowInsetsAnimationCallback(binding.midletFrame, new WindowInsetsAnimationCompat.Callback(
-					WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
-				@NonNull
-				@Override
-				public WindowInsetsCompat onProgress(@NonNull WindowInsetsCompat insets,
-													 @NonNull List<WindowInsetsAnimationCompat> runningAnimations) {
-					return insets;
-				}
-
-				@Override
-				public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
-					if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) == 0 || !imeVisible) {
-						return;
-					}
-					WindowInsetsCompat root = ViewCompat.getRootWindowInsets(binding.midletFrame);
-					if (root != null && !root.isVisible(WindowInsetsCompat.Type.ime())) {
-						imeVisible = false;
-						if (current instanceof Canvas) {
-							hideSystemUI();
-						}
-					}
-				}
-			});
-		}
-
 		windowInsetsController.hide(typeMask);
 		// For API < 30
 		ViewCompat.requestApplyInsets(binding.midletFrame);
@@ -830,6 +868,9 @@ public class MicroActivity extends AppCompatActivity {
 
 	@Override
 	protected void onDestroy() {
+		if (keepAlive) {
+			KeepAliveService.stop(this);
+		}
 		// Stop the MIDlet thread explicitly (fixes stuck audio)
 		MidletThread.destroyApp();
 		binding = null;

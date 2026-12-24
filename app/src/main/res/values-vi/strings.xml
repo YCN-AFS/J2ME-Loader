@@ -168,6 +168,12 @@
     <string name="pref_enable_actionbar_summary">Trong các ứng dụng toàn màn hình</string>
     <string name="pref_enable_statusbar_title">Hiện thanh trạng thái</string>
     <string name="pref_wakelock_title">Giữ màn hình mở</string>
+    <string name="pref_keep_alive_title">Giữ game chạy nền</string>
+    <string name="pref_keep_alive_summary">Hiện một thông báo và không để game bị tạm dừng hay bị hệ thống tắt khi ứng dụng không còn trên màn hình</string>
+    <string name="action_game_list">Danh sách game</string>
+    <string name="keep_alive_channel">Game đang chạy</string>
+    <string name="keep_alive_running">Đang chạy nền</string>
+    <string name="message_all_slots_busy">Đã mở %d game cùng lúc. Hãy đóng bớt một game</string>
     <string name="pref_vibration_title">Bật rung</string>
     <string name="pref_button_shape_title">Kiểu nút</string>
     <string name="pref_button_shape_oval">Hình bầu dục</string>
