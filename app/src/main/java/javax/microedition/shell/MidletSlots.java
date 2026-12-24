@@ -81,6 +81,16 @@ public final class MidletSlots {
 		context.startActivity(intent);
 	}
 
+	private static boolean hasTask(ActivityManager am, String className) {
+		for (ActivityManager.AppTask task : am.getAppTasks()) {
+			Intent base = task.getTaskInfo().baseIntent;
+			if (base != null && base.getComponent() != null && className.equals(base.getComponent().getClassName())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static boolean isSlotActivity(String className) {
 		for (Class<?> c : ACTIVITIES) {
 			if (c.getName().equals(className)) {
@@ -94,8 +104,8 @@ public final class MidletSlots {
 		List<ActivityManager.RunningAppProcessInfo> running = am.getRunningAppProcesses();
 		for (int i = 0; i < COUNT; i++) {
 			String process = context.getPackageName() + PROCESS_SUFFIXES[i];
-			boolean busy = false;
-			if (running != null) {
+			boolean busy = hasTask(am, ACTIVITIES[i].getName());
+			if (!busy && running != null) {
 				for (ActivityManager.RunningAppProcessInfo info : running) {
 					if (process.equals(info.processName)) {
 						busy = true;

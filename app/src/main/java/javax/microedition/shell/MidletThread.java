@@ -20,6 +20,7 @@ package javax.microedition.shell;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Message;
+import android.content.Intent;
 import android.os.Process;
 import android.util.Log;
 
@@ -31,6 +32,7 @@ import javax.microedition.util.ContextHolder;
 
 import androidx.annotation.NonNull;
 
+import ru.playsoftware.j2meloader.MainActivity;
 import ru.playsoftware.j2meloader.config.Config;
 
 public class MidletThread extends HandlerThread implements Handler.Callback {
@@ -78,6 +80,9 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 		}
 		if (startAfterDestroy != null) {
 			Config.startApp(ContextHolder.getActivity(), startAfterDestroy[0], startAfterDestroy[1], false, startAfterDestroy[2]);
+		} else if (activity != null) {
+			// Every game has its own task: leaving it should land on the game list, not on whatever app was before
+			activity.startActivity(new Intent(activity, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
 		}
 		Process.killProcess(Process.myPid());
 	}

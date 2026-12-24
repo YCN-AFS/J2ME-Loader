@@ -3,9 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application tools:ignore="GoogleAppIndexingWarning,MissingApplicationIcon">
-        <activity
-            android:name="javax.microedition.shell.MicroActivity"
-            tools:remove="android:process" />
+        <!-- MicroActivity keeps its own process here too: every running game needs one (see MidletSlots) -->
     </application>
 
 </manifest>
