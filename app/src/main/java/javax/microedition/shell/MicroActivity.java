@@ -67,6 +67,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.preference.PreferenceManager;
 
 import org.acra.ACRA;
@@ -78,6 +79,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Objects;
 
+import java.util.List;
 import javax.microedition.lcdui.Alert;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Displayable;
@@ -392,6 +394,33 @@ public class MicroActivity extends AppCompatActivity {
 
 		WindowInsetsControllerCompat windowInsetsController = getWindowInsetsController();
 		windowInsetsController.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+			// The bars go away only after the keyboard has finished sliding down, otherwise its window paints a light strip over the game
+			ViewCompat.setWindowInsetsAnimationCallback(binding.midletFrame, new WindowInsetsAnimationCompat.Callback(
+					WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+				@NonNull
+				@Override
+				public WindowInsetsCompat onProgress(@NonNull WindowInsetsCompat insets,
+													 @NonNull List<WindowInsetsAnimationCompat> runningAnimations) {
+					return insets;
+				}
+
+				@Override
+				public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
+					if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) == 0 || !imeVisible) {
+						return;
+					}
+					WindowInsetsCompat root = ViewCompat.getRootWindowInsets(binding.midletFrame);
+					if (root != null && !root.isVisible(WindowInsetsCompat.Type.ime())) {
+						imeVisible = false;
+						if (current instanceof Canvas) {
+							hideSystemUI();
+						}
+					}
+				}
+			});
+		}
+
 		windowInsetsController.hide(typeMask);
 		// For API < 30
 		ViewCompat.requestApplyInsets(binding.midletFrame);
@@ -547,7 +576,10 @@ public class MicroActivity extends AppCompatActivity {
 	@Override
 	public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 		int id = item.getItemId();
-		if (id == R.id.action_exit_midlet) {
+		if (id == R.id.action_game_list) {
+			// The game keeps its own task and process, the list is the app's main task
+			startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+		} else if (id == R.id.action_exit_midlet) {
 			showExitConfirmation();
 		} else if (id == R.id.action_save_log) {
 			saveLog();

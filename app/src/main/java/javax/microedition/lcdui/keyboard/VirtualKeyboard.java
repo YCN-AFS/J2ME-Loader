@@ -199,6 +199,8 @@ public class VirtualKeyboard implements Overlay, Runnable {
 	private View overlayView;
 	private boolean obscuresVirtualScreen;
 	private boolean visible = true;
+	/** True while the system keyboard is shown: the on-screen keys would cover the text being typed. */
+	private boolean imeHidden;
 	private int layoutEditMode = LAYOUT_EOF;
 	private int editedIndex;
 	private float offsetX;
@@ -1135,9 +1137,18 @@ public class VirtualKeyboard implements Overlay, Runnable {
 		return keySize;
 	}
 
+	public void setImeHidden(boolean hidden) {
+		if (imeHidden != hidden) {
+			imeHidden = hidden;
+			if (overlayView != null) {
+				overlayView.postInvalidate();
+			}
+		}
+	}
+
 	@Override
 	public void paint(CanvasWrapper g) {
-		if (visible) {
+		if (visible && !imeHidden) {
 			for (VirtualKey key : keypad) {
 				if (key.visible) {
 					key.paint(g);
@@ -1150,6 +1161,9 @@ public class VirtualKeyboard implements Overlay, Runnable {
 	public boolean pointerPressed(int pointer, float x, float y) {
 		switch (layoutEditMode) {
 			case LAYOUT_EOF:
+				if (imeHidden) {
+					return false;
+				}
 				if (pointer > associatedKeys.length) {
 					return false;
 				}
