@@ -80,8 +80,10 @@ import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
 import io.reactivex.ObservableOnSubscribe;
+import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import ru.playsoftware.j2meloader.R;
 import ru.playsoftware.j2meloader.appsdb.AppRepository;
 import ru.playsoftware.j2meloader.config.Config;
@@ -280,6 +282,8 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 			requestAddShortcut(appItem);
 		} else if (itemId == R.id.action_context_rename) {
 			alertRename(appItem);
+		} else if (itemId == R.id.action_context_clone) {
+			cloneApp(appItem);
 		} else if (itemId == R.id.action_context_settings) {
 			Config.startApp(requireActivity(), appItem.getTitle(), appItem.getPathExt(), true);
 		} else if (itemId == R.id.action_context_reinstall) {
@@ -290,6 +294,21 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 			return super.onContextItemSelected(item);
 		}
 		return true;
+	}
+
+	private void cloneApp(AppItem appItem) {
+		Context context = requireContext().getApplicationContext();
+		Single.fromCallable(() -> AppUtils.cloneApp(appItem))
+				.subscribeOn(Schedulers.io())
+				.observeOn(AndroidSchedulers.mainThread())
+				.subscribe(copy -> {
+					appRepository.insert(copy);
+					Toast.makeText(context, context.getString(R.string.message_clone_done, copy.getTitle()),
+							Toast.LENGTH_SHORT).show();
+				}, e -> {
+					Log.w(TAG, "cloneApp: ", e);
+					Toast.makeText(context, R.string.message_clone_failed, Toast.LENGTH_LONG).show();
+				});
 	}
 
 	private void requestAddShortcut(AppItem appItem) {

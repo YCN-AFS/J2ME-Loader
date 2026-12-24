@@ -114,6 +114,59 @@ public class AppUtils {
 		return null;
 	}
 
+	/**
+	 * Copies the installed files and the settings of a game under a new folder name, so that the copy can run next
+	 * to the original. The save data is not copied: the copy starts like a fresh install.
+	 */
+	public static AppItem cloneApp(AppItem item) throws IOException {
+		File appsDir = new File(Config.getAppDir());
+		String base = item.getPath() + "_copy";
+		String name = base;
+		int number = 1;
+		while (new File(appsDir, name).exists()) {
+			number++;
+			name = base + number;
+		}
+		File dst = new File(appsDir, name);
+		File tmp = new File(appsDir, ".tmp_" + name);
+		try {
+			copyTree(new File(item.getPathExt()), tmp);
+			if (!tmp.renameTo(dst)) {
+				throw new IOException("Can't create " + dst);
+			}
+			File configs = new File(Config.getConfigsDir(), item.getPath());
+			if (configs.exists()) {
+				copyTree(configs, new File(Config.getConfigsDir(), name));
+			}
+		} catch (IOException | RuntimeException e) {
+			FileUtils.deleteDirectory(tmp);
+			FileUtils.deleteDirectory(dst);
+			throw e;
+		}
+		AppItem copy = new AppItem(name, item.getTitle() + " " + number, item.getAuthor(), item.getVersion());
+		String image = item.getImagePath();
+		if (image != null && image.startsWith(item.getPath())) {
+			copy.setImagePath(name + image.substring(item.getPath().length()));
+		}
+		return copy;
+	}
+
+	private static void copyTree(File src, File dst) throws IOException {
+		if (src.isDirectory()) {
+			if (!dst.isDirectory() && !dst.mkdirs()) {
+				throw new IOException("Can't create " + dst);
+			}
+			File[] list = src.listFiles();
+			if (list != null) {
+				for (File file : list) {
+					copyTree(file, new File(dst, file.getName()));
+				}
+			}
+		} else {
+			FileUtils.copyFileUsingChannel(src, dst);
+		}
+	}
+
 	public static void deleteApp(AppItem item) {
 		File appDir = new File(item.getPathExt());
 		FileUtils.deleteDirectory(appDir);

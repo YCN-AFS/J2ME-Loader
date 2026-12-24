@@ -24,6 +24,9 @@
     <string name="action_settings">Cài đặt</string>
     <string name="action_context_delete">Xóa</string>
     <string name="action_context_rename">Đổi tên</string>
+    <string name="action_context_clone">Nhân bản</string>
+    <string name="message_clone_done">Đã tạo bản sao: %s</string>
+    <string name="message_clone_failed">Không nhân bản được game</string>
     <string name="retry">Thử lại</string>
     <string name="err_missing_app">Không tìm thấy ứng dụng.\nVui lòng kiểm tra xem thiết bị lưu trữ %scó khả dụng không, hoặc tạo lại lối tắt.</string>
     <string name="error_disk_io">Lỗi lưu trữ: kiểm tra không gian đĩa</string>
