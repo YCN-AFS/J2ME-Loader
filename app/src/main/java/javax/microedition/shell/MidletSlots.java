@@ -54,6 +54,37 @@ public final class MidletSlots {
 		return SERVICES[slot];
 	}
 
+	/** The task of the next running game after this one, or null when no other game is running. */
+	private static ActivityManager.AppTask nextGameTask(Context context, int ownSlot) {
+		ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+		if (am == null) {
+			return null;
+		}
+		List<ActivityManager.AppTask> tasks = am.getAppTasks();
+		for (int k = 1; k < COUNT; k++) {
+			String className = ACTIVITIES[(ownSlot + k) % COUNT].getName();
+			for (ActivityManager.AppTask task : tasks) {
+				Intent base = task.getTaskInfo().baseIntent;
+				if (base != null && base.getComponent() != null && className.equals(base.getComponent().getClassName())) {
+					return task;
+				}
+			}
+		}
+		return null;
+	}
+
+	static boolean hasOtherGame(MicroActivity activity) {
+		return nextGameTask(activity, slotOf(activity)) != null;
+	}
+
+	/** One tap switch: brings the next running game to the front. */
+	static void switchToNextGame(MicroActivity activity) {
+		ActivityManager.AppTask task = nextGameTask(activity, slotOf(activity));
+		if (task != null) {
+			task.moveToFront();
+		}
+	}
+
 	/** Starts the MIDlet in a free slot. If it is already running its task is brought to the front instead. */
 	public static void launch(Context context, String name, Uri path, String arguments) {
 		ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);

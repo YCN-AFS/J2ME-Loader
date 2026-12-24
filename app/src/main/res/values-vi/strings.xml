@@ -174,6 +174,7 @@
     <string name="pref_keep_alive_title">Giữ game chạy nền</string>
     <string name="pref_keep_alive_summary">Hiện một thông báo và không để game bị tạm dừng hay bị hệ thống tắt khi ứng dụng không còn trên màn hình</string>
     <string name="action_game_list">Danh sách game</string>
+    <string name="action_switch_game">Chuyển game</string>
     <string name="keep_alive_channel">Game đang chạy</string>
     <string name="keep_alive_running">Đang chạy nền</string>
     <string name="message_all_slots_busy">Đã mở %d game cùng lúc. Hãy đóng bớt một game</string>

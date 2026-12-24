@@ -1,5 +1,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
+        android:id="@+id/action_switch_game"
+        android:icon="@drawable/ic_action_switch_game"
+        android:title="@string/action_switch_game"
+        android:visible="false" />
+    <item
         android:id="@+id/action_game_list"
         android:title="@string/action_game_list" />
     <item

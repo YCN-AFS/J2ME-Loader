@@ -219,6 +219,7 @@
     <string name="pref_keep_alive_title">Keep games running in background</string>
     <string name="pref_keep_alive_summary">Shows a notification and stops the game from being paused or killed while the app is not on screen</string>
     <string name="action_game_list">Game list</string>
+    <string name="action_switch_game">Switch game</string>
     <string name="keep_alive_channel">Running games</string>
     <string name="keep_alive_running">Running in the background</string>
     <string name="message_all_slots_busy">%d games are already running. Close one first</string>

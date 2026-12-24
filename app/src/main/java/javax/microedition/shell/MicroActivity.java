@@ -253,6 +253,7 @@ public class MicroActivity extends AppCompatActivity {
 	public void onResume() {
 		super.onResume();
 		visible = true;
+		invalidateOptionsMenu();
 		if (!pauseSuppressed) {
 			MidletThread.resumeApp();
 		}
@@ -585,6 +586,7 @@ public class MicroActivity extends AppCompatActivity {
 		menu.findItem(R.id.action_lock_orientation).setVisible(true);
 		if (actionBarEnabled) {
 			menu.findItem(R.id.action_ime_keyboard).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+			menu.findItem(R.id.action_switch_game).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
 			menu.findItem(R.id.action_take_screenshot).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
 		}
 		if (inputMethodManager == null) {
@@ -598,6 +600,7 @@ public class MicroActivity extends AppCompatActivity {
 
 	@Override
 	public boolean onPrepareOptionsMenu(Menu menu) {
+		menu.findItem(R.id.action_switch_game).setVisible(MidletSlots.hasOtherGame(this));
 		if (current instanceof Canvas) {
 			menu.setGroupVisible(R.id.action_group_canvas, true);
 			VirtualKeyboard vk = ContextHolder.getVk();
@@ -614,7 +617,9 @@ public class MicroActivity extends AppCompatActivity {
 	@Override
 	public boolean onOptionsItemSelected(@NonNull MenuItem item) {
 		int id = item.getItemId();
-		if (id == R.id.action_game_list) {
+		if (id == R.id.action_switch_game) {
+			MidletSlots.switchToNextGame(this);
+		} else if (id == R.id.action_game_list) {
 			// The game keeps its own task and process, the list is the app's main task
 			startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
 		} else if (id == R.id.action_exit_midlet) {
